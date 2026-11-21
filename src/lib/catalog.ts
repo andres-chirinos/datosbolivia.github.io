@@ -287,6 +287,7 @@ export interface DatasetNode {
   verified?: Array<Record<string, any>> | Record<string, any>;
   signatures?: Array<Record<string, any>>;
   authenticity_status?: AuthenticityStatus | string;
+  access_layer?: 'L0' | 'L1' | 'L2' | 'L3';
   _extras?: Record<string, Record<string, any>>;
   custom_fields?: Record<string, any>;
   spatial?: any;
@@ -822,6 +823,9 @@ export function getAllDatasets(): DatasetNode[] {
       verified: frontmatter.verified,
       signatures: Array.isArray(frontmatter.signatures) ? frontmatter.signatures : undefined,
       authenticity_status: evaluateAuthenticityStatus(rawMarkdown, frontmatter.signatures),
+      access_layer: (['L0', 'L1', 'L2', 'L3'].includes(String(frontmatter.access_layer || '').toUpperCase())
+        ? (String(frontmatter.access_layer).toUpperCase() as 'L0' | 'L1' | 'L2' | 'L3')
+        : 'L0'),
       _extras: mergeExtrasMaps(frontmatter._extras, datapackage?._extras, datapackage?.custom?._extras),
       custom_fields: extractCustomFields(frontmatter),
       spatial: frontmatter.spatial || datapackage?.spatial,

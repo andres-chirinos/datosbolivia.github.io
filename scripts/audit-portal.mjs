@@ -237,17 +237,18 @@ if (fs.existsSync(wellKnownDatameshPath) && fs.existsSync(wellKnownOkfPath)) {
   try {
     const okfJson = JSON.parse(fs.readFileSync(wellKnownOkfPath, 'utf-8'));
     const dmJson = JSON.parse(fs.readFileSync(wellKnownDatameshPath, 'utf-8'));
-    const isManifestV03 = (m) =>
+    const isManifestV04 = (m) =>
       m &&
-      m.schema_version === '0.3.0' &&
-      m['@context'] === 'https://openknowledgeformat.org/ns/v0.3.jsonld' &&
-      m.protocol === 'OKF/ODKF v0.3' &&
+      (m.schema_version === '0.4.0' || m.schema_version === '0.3.0') &&
+      m['@context'] === '/.well-known/okf-context.jsonld' &&
+      (m.protocol === 'OKF/ODKF v0.4' || m.protocol === 'OKF/ODKF v0.3') &&
       m.capabilities?.w3c_translation === true &&
       m.capabilities?.tool_contracts === true;
-    wellKnownValid = isManifestV03(okfJson) && isManifestV03(dmJson);
+    const contextExists = fs.existsSync(path.join(rootDir, 'public/.well-known/okf-context.jsonld'));
+    wellKnownValid = isManifestV04(okfJson) && isManifestV04(dmJson) && contextExists;
     wellKnownDetails = wellKnownValid
-      ? 'Manifiestos normativos WellKnownDiscovery v0.3.0 (OKF/ODKF v0.3, w3c_translation, tool_contracts) expuestos para resolución automática'
-      : 'Manifiestos .well-known presentes pero incompletos para OKF/ODKF v0.3';
+      ? 'Manifiestos normativos WellKnownDiscovery v0.4.0 (OKF/ODKF v0.4, RFC-0002, contexto local /.well-known/okf-context.jsonld) expuestos'
+      : 'Manifiestos .well-known presentes pero incompletos para OKF/ODKF v0.4';
   } catch (e) {
     wellKnownDetails = `Error JSON en manifiestos .well-known: ${e.message}`;
   }

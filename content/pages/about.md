@@ -32,7 +32,7 @@ A diferencia de los portales tradicionales que concentran copias estáticas en a
 
 ## Estándares Abiertos Utilizados
 
-- **Open Knowledge Format (OKF/ODKF v0.3):** Especificación YAML-LD W3C (`https://openknowledgeformat.org/ns/v0.3.jsonld`) que norma la estructura de carpetas, metadatos frontmatter, envolvente biyectivo `_extras` y trazabilidad criptográfica de procedencia.
+- **Open Knowledge Format (OKF/ODKF v0.3):** Especificación YAML-LD W3C (`urn:okf:ns:v0.3`) que norma la estructura de carpetas, metadatos frontmatter, envolvente biyectivo `_extras` y trazabilidad criptográfica de procedencia.
 - **W3C DCAT v3 JSON-LD y Frictionless DataPackage:** Exposición semántica `<script type="application/ld+json">` en cada ficha de dataset junto a contratos tabulares tipados de columnas y restricciones.
 - **Interoperabilidad Semántica W3C SKOS / OWL / QUDT:** Enlaces canónicos a conceptos estandarizados, unidades de medida y vocabularios abiertos de Wikidata.
 - **Servicios Remotos OpenAPI 3.x y Contratos CLI (`okf-cli` / `owl-cli`):** Modelado unificado de APIs y ejecutables CLI bajo contratos sintácticos indexados y gobernados por ODRL.

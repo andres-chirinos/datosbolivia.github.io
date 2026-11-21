@@ -296,7 +296,9 @@ if (activeTarget.startsWith('tab-resource-')) {
       <!-- 1. TAB CONTEXTO PRINCIPAL (index.md) -->
       <div class={`obsidian-file-tab ${activeTarget === 'tab-index' ? 'active' : ''}`} id="tab-index">
         <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;">
-          <span>OKF/ODKF v0.3</span>
+          <span>OKF/ODKF v0.4</span>
+          <span>•</span>
+          <span>{dataset.access_layer || 'L0'}</span>
           <span>•</span>
           <span>{dataset.type}</span>
           {dataset.nature && (

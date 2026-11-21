@@ -22,7 +22,7 @@ La aplicación web está estructurada bajo 5 rutas consolidadas y amigables:
 5. **`/download`**: Centro de distribución multiplataforma: instalación directa como **Progressive Web App (PWA)** y descarga de la **Aplicación de Escritorio (Electron)** con capacidades extendidas de cómputo local.
 
 ### Rutas para Agentes de Inteligencia Artificial y Descubrimiento Semántico
-- **`/.well-known/okf.json`** (y fallback `/.well-known/datamesh.json`): Manifiesto de descubrimiento RFC 8615 (`schema_version: "0.3.0"`, `@context: "https://openknowledgeformat.org/ns/v0.3.jsonld"`, capacidades `w3c_translation` y `tool_contracts`).
+- **`/.well-known/okf.json`** (y fallback `/.well-known/datamesh.json`): Manifiesto de descubrimiento RFC 8615 (`schema_version: "0.3.0"`, `@context: "/.well-known/okf-context.jsonld"`, capacidades `w3c_translation` y `tool_contracts`).
 - **`/llms.txt`**: Manifiesto canónico según el estándar [llmstxt.org](https://llmstxt.org) para descubrimiento semántico por LLMs.
 - **`/llms-full.txt`**: Compendio exhaustivo con todos los esquemas, contratos, políticas ODRL y metadatos concatenados para prompts de contexto largo.
 - **`/datasets/[slug]` (`<script type="application/ld+json">`)**: Manifiesto **W3C DCAT v3 JSON-LD** por dataset con distribuciones y preservación `_extras`.

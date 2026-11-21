@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
     ``,
     `=== ESPECIFICACIÓN NORMATIVA Y GOBERNANZA ===`,
     `Estándar: Open Knowledge Format (OKF/ODKF v0.3) / W3C DCAT v3 JSON-LD / Frictionless DataPackage`,
-    `Contexto JSON-LD: https://openknowledgeformat.org/ns/v0.3.jsonld`,
+    `Contexto JSON-LD: /.well-known/okf-context.jsonld (URN: urn:okf:ns:v0.3)`,
     `Interoperabilidad: Traducción biyectiva con preservación _extras y contratos okf-cli / openapi`,
     `Política: Zero-Microdata (W3C ODRL 2.2 / DPV) y Soberanía Orientada al Dominio`,
     ``,

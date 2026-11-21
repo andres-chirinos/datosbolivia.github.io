@@ -1,20 +1,27 @@
 {
-  "@context": "https://openknowledgeformat.org/ns/v0.3.jsonld",
-  "schema_version": "0.3.0",
+  "@context": "/.well-known/okf-context.jsonld",
+  "context_urn": "urn:okf:ns:v0.3",
+  "schema_version": "0.4.0",
   "service": "catalogo-datamesh",
-  "version": "0.3.0",
-  "protocol": "OKF/ODKF v0.3",
+  "version": "0.4.0",
+  "protocol": "OKF/ODKF v0.4",
+  "rfc_support": ["RFC-0002"],
+  "layers": ["L0"],
+  "modalities": {
+    "L0": ["static-http-range", "llms-txt", "dcat-jsonld"]
+  },
   "catalog": {
     "name": "catalogo_datamesh_bolivia",
     "title": "Datos Bolivia",
     "type": "okf",
     "catalog_url": "https://datos-bolivia.github.io/llms.txt",
     "api_endpoint": "https://datos-bolivia.github.io",
-    "description": "Portal catálogo de Datos Abiertos de Bolivia conforme al estándar OKF/ODKF v0.3"
+    "description": "Portal catálogo de Datos Abiertos de Bolivia conforme al estándar OKF/ODKF v0.4 (RFC-0002)"
   },
   "auth": {
     "type": "none",
-    "required": false
+    "required": false,
+    "L0": { "type": "none", "required_loa": "LoA-0" }
   },
   "capabilities": {
     "search": true,
@@ -23,12 +30,14 @@
     "catalog": true,
     "w3c_translation": true,
     "tool_contracts": true,
+    "layered_access": true,
     "mcp": false,
     "proxy": false
   },
   "endpoints": {
     "catalog": "/llms.txt",
     "catalog_full": "/llms-full.txt",
+    "context": "/.well-known/okf-context.jsonld",
     "raw_root": "/raw"
   }
 }

@@ -10,7 +10,7 @@ tags: [especificacion, okf, odkf, v0.3, w3c-dcat, json-ld, extras, contratos, od
 # Especificación Normativa de Nodos DataMesh Bolivia (OKF & ODKF v0.3)
 
 **Versión:** 0.3 — Especificación Oficial Unificada  
-**Contexto JSON-LD Implícito:** `https://openknowledgeformat.org/ns/v0.3.jsonld`  
+**Contexto JSON-LD Implícito:** `urn:okf:ns:v0.3`  
 **Estado:** Estándar Normativo
 
 OKF (**Open Knowledge Format**) es un estándar abierto, humano-legible y optimizado para agentes de Inteligencia Artificial para representar **conocimiento**: metadatos descriptivos, paradata operativa, contexto narrativo e interoperabilidad semántica alrededor de datos y sistemas.
@@ -99,7 +99,7 @@ La propiedad opcional `nature` clasifica la modalidad operativa del recurso:
 
 ### 5. Perfil W3C YAML-LD, Mapeos CURIE y Envolvente Biyectivo `_extras`
 
-Todo documento ODKF v0.3 es un **documento YAML-LD** gobernado por el contexto implícito `https://openknowledgeformat.org/ns/v0.3.jsonld`. Los parsers y el portal normalizan de forma equivalente claves cortas, CURIEs W3C e IRIs completas:
+Todo documento ODKF v0.3 es un **documento YAML-LD** gobernado por el contexto implícito `urn:okf:ns:v0.3`. Los parsers y el portal normalizan de forma equivalente claves cortas, CURIEs W3C e IRIs completas:
 
 | Clave corta OKF | Equivalente W3C JSON-LD / CURIE | Vocabulario |
 | :--- | :--- | :--- |
@@ -220,7 +220,7 @@ Todo recurso soporta las **cinco representaciones canónicas** más fragmentos R
 
 ### 10. Descubrimiento Soberano (`/.well-known/okf.json`), `llms.txt` y Portal Web
 
-1. **RFC 8615 Discovery:** Todo nodo o portal expone `/.well-known/okf.json` (manteniendo `/.well-known/datamesh.json` como alias retrocompatible) declarando `@context: "https://openknowledgeformat.org/ns/v0.3.jsonld"`, `schema_version: "0.3.0"`, `protocol: "OKF/ODKF v0.3"` y capacidades (`w3c_translation`, `tool_contracts`, `knowledge_graph`, `catalog`).
+1. **RFC 8615 Discovery:** Todo nodo o portal expone `/.well-known/okf.json` (manteniendo `/.well-known/datamesh.json` como alias retrocompatible) declarando `@context: "urn:okf:ns:v0.3"`, `schema_version: "0.3.0"`, `protocol: "OKF/ODKF v0.3"` y capacidades (`w3c_translation`, `tool_contracts`, `knowledge_graph`, `catalog`).
 2. **Catálogo Ultra-Ligero Tri-Legible (`llms.txt` y `llms-full.txt`):** Índice Markdown legible por humanos, parsers deterministas y agentes LLM.
 3. **Semántica Web W3C DCAT v3 JSON-LD:** Las fichas de datasets (`/datasets/[slug]`) incrustan `<script type="application/ld+json">` con el manifiesto W3C DCAT v3 (`@context: "https://www.w3.org/ns/dcat.jsonld"`, `@type: "dcat:Dataset"`, `dcat:distribution`, `dcat:conformsTo`, `odrl:hasPolicy`, `_extras`), habilitando indexación directa por crawlers semánticos y SDKs.
 4. **Ejecución Monitorizada y Estado Operacional:** El runner unificado `okf run` captura eventos JSONL vía `OKF_PROVENANCE_OUT` y los SDKs separan configuración declarativa (`okf.yaml`, `trust.yaml`) del estado operativo local (`$OKF_HOME/metadata.db`).
