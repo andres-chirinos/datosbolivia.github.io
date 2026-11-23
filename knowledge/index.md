@@ -12,6 +12,7 @@ Este es el catálogo de entrada principal (Discovery Phase 1). Los siguientes no
 
 ### Institucionales y Gubernamentales
 
+- [Portal Nacional de Datos Abiertos de Bolivia - datos.gob.bo](/nodes/datos-gob-bo/index.md)
 - [Estadísticas AGETIC](/nodes/agetic-data/index.md)
 - [Directorio de Empresas - SEPREC](/nodes/business_seprec/index.md)
 - [Directorio de Trámites del Estado - gob.bo](/nodes/tramites-bo/index.md)
@@ -41,6 +42,8 @@ Este es el catálogo de entrada principal (Discovery Phase 1). Los siguientes no
 
 ### Clima, Medio Ambiente y Geociencias
 
+- [Infraestructura de Datos Espaciales de Bolivia - GeoBolivia (GeoServer)](/nodes/geobolivia-geoserver/index.md)
+- [AASANA :Mapa de aerodromos de Bolivia 2013](/nodes/geonode_aerodromos/index.md)
 - [Red de Estaciones Meteorológicas - SENAMHI](/nodes/meteorologia-bolivia/index.md)
 - [Estaciones Hidrometeorológicas - SENAMHI](/nodes/hidrostations/index.md)
 - [Alertas Meteorológicas - SENAMHI](/nodes/alerts/index.md)
