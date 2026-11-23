@@ -1,9 +1,9 @@
 {
   "@context": "/.well-known/okf-context.jsonld",
-  "context_urn": "urn:okf:ns:v0.3",
-  "schema_version": "0.4.0",
+  "context_urn": "urn:okf:ns:v0.4",
+  "schema_version": "0.4.1",
   "service": "catalogo-datamesh",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "protocol": "OKF/ODKF v0.4",
   "rfc_support": ["RFC-0002"],
   "layers": ["L0"],
@@ -37,6 +37,7 @@
   "endpoints": {
     "catalog": "/llms.txt",
     "catalog_full": "/llms-full.txt",
+    "catalog_jsonld": "/catalog.jsonld",
     "context": "/.well-known/okf-context.jsonld",
     "raw_root": "/raw"
   }

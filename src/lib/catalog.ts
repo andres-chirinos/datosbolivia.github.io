@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import yaml from 'js-yaml';
 import {
   type DataPackage as SdkDataPackage,
@@ -131,21 +131,11 @@ export function resolveResourceMetadata(
   let pattern = (res as any).pattern;
   let files = (res as any).files;
 
-  // Normalizar comodines a la partición concreta más reciente
+  // Resolver comodines dinámicamente si existen archivos resueltos; jamás hardcodear particiones
   if (rawPath.includes('*')) {
     pattern = pattern || rawPath;
-    if (rawPath.includes('data/*.csv')) {
-      rawPath = rawPath.replace('data/*.csv', 'data/202631.csv');
-    } else if (rawPath.includes('data_abastecimiento/*.csv')) {
-      rawPath = rawPath.replace('data_abastecimiento/*.csv', 'data_abastecimiento/202639.csv');
-    } else if (rawPath.includes('data_discrete/*.csv')) {
-      rawPath = rawPath.replace('data_discrete/*.csv', 'data_discrete/202639.csv');
-    } else if (rawPath.includes('data_ypfb/despachos/*.csv')) {
-      rawPath = rawPath.replace('data_ypfb/despachos/*.csv', 'data_ypfb/despachos/202639.csv');
-    } else if (rawPath.includes('data_ypfb/programacion/*.csv')) {
-      rawPath = rawPath.replace('data_ypfb/programacion/*.csv', 'data_ypfb/programacion/202639.csv');
-    } else if (rawPath.includes('data_ypfb/resumen/*.csv')) {
-      rawPath = rawPath.replace('data_ypfb/resumen/*.csv', 'data_ypfb/resumen/202639.csv');
+    if (Array.isArray(files) && files.length > 0) {
+      rawPath = String(files[files.length - 1]);
     }
   }
 
@@ -956,11 +946,6 @@ export function getAllDatasets(): DatasetNode[] {
                     resPath = `${rawBaseUrl}/${normPath}`;
                   } else if (resPath && resPath.includes('*')) {
                     originalPattern = resPath;
-                    if (resPath.includes('data/*.csv')) {
-                      resPath = resPath.replace('data/*.csv', 'data/202631.csv');
-                    } else if (resPath.includes('data_abastecimiento/*.csv')) {
-                      resPath = resPath.replace('data_abastecimiento/*.csv', 'data_abastecimiento/202639.csv');
-                    }
                   }
 
                   return {
@@ -999,10 +984,17 @@ export function getAllDatasets(): DatasetNode[] {
         } else {
           // Descubrimiento remoto en tiempo de compilación (ej. GitHub Actions / Despliegue en producción)
           try {
-            // 1. Obtener index.md remoto
+            // 1. Obtener index.md remoto de forma segura (sin shell interpolation, OE6 http/https únicamente)
             const fetchRemoteText = (url: string): string => {
               try {
-                return execSync(`curl -sL --max-time 10 "${url}"`, { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
+                const parsed = new URL(url);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                  return '';
+                }
+                return execFileSync('curl', ['-sSL', '--max-time', '10', parsed.toString()], {
+                  encoding: 'utf-8',
+                  stdio: ['ignore', 'pipe', 'ignore']
+                });
               } catch {
                 return '';
               }
@@ -1354,7 +1346,24 @@ export function toDcatJsonLd(
     : (dataset.lineage?.sources?.length ? dataset.lineage.sources : dataset.lineage?.source);
 
   const out: Record<string, any> = {
-    '@context': 'https://www.w3.org/ns/dcat.jsonld',
+    '@context': {
+      '@version': 1.1,
+      '@vocab': 'urn:okf:ns:v0.4#',
+      okf: 'urn:okf:ns:v0.4#',
+      dcat: 'http://www.w3.org/ns/dcat#',
+      dcterms: 'http://purl.org/dc/terms/',
+      dct: 'http://purl.org/dc/terms/',
+      prov: 'http://www.w3.org/ns/prov#',
+      skos: 'http://www.w3.org/2004/02/skos/core#',
+      odrl: 'http://www.w3.org/ns/odrl/2/',
+      dpv: 'https://w3id.org/dpv#',
+      dqv: 'http://www.w3.org/ns/dqv#',
+      qudt: 'http://qudt.org/schema/qudt/',
+      owl: 'http://www.w3.org/2002/07/owl#',
+      schema: 'https://schema.org/',
+      spdx: 'http://spdx.org/rdf/terms#',
+      _extras: { '@id': 'okf:extras', '@type': '@json' },
+    },
     '@type': dcatType,
     '@id': dataset.resource || `${cleanSiteUrl}/datasets/${dataset.slug}`,
     'dct:title': dataset.title,
@@ -1367,7 +1376,7 @@ export function toDcatJsonLd(
     'skos:exactMatch': dataset.exact_match?.length ? dataset.exact_match : undefined,
     'skos:closeMatch': dataset.close_match?.length ? dataset.close_match : undefined,
     'skos:broader': dataset.broader?.length ? dataset.broader : undefined,
-    'dcat:conformsTo': dataset.contracts?.length ? dataset.contracts : undefined,
+    'dct:conformsTo': dataset.contracts?.length ? dataset.contracts : undefined,
     'prov:wasDerivedFrom': derivedFrom,
     'prov:qualifiedGeneration': dataset.generated,
     'prov:wasAttributedTo': dataset.verified,
@@ -1381,7 +1390,7 @@ export function toDcatJsonLd(
     'dct:spatial': dataset.spatial,
     'dct:temporal': dataset.temporal,
     'dqv:hasQualityMeasurement': dataset.quality,
-    'prov:wasGeneratedByActivity': dataset.lineage?.transformations?.length
+    'prov:wasGeneratedBy': dataset.lineage?.transformations?.length
       ? dataset.lineage.transformations
       : undefined,
     'okf:signatures': dataset.signatures?.length ? dataset.signatures : undefined,

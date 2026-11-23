@@ -36,13 +36,13 @@ function initEngine(ipcMain, win) {
   });
 
   ipcMain.handle('datamesh:execute-query', async (event, sql) => {
-    // Slot de ejecución analítica (DuckDB / Go SDK / Memory)
     return {
-      status: 'success',
+      status: 'error',
+      success: false,
       query: sql,
       rowsAffected: 0,
       results: [],
-      message: 'Consulta analítica procesada en el entorno local.'
+      error: 'Native DuckDB/okf analytical engine binary is not configured in Electron desktop mode.'
     };
   });
 
@@ -54,7 +54,7 @@ function initEngine(ipcMain, win) {
     const errors = [];
     const indexPath = path.join(targetPath, 'index.md');
     if (!fs.existsSync(indexPath)) {
-      errors.append('Falta el archivo index.md en el nodo');
+      errors.push('Falta el archivo index.md en el nodo');
     }
 
     const hasDp = ['datapackage.json', 'datapackage.yaml', 'datapackage.yml'].some(f => 

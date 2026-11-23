@@ -46,7 +46,7 @@ const isEnvProxyEnabled =
 
 export const DEFAULT_PROXY_CONFIG: CorsProxyConfig = {
   enabled: isEnvProxyEnabled,
-  providers: ['local', 'allorigins', 'corsproxy'],
+  providers: ['local'],
   restrictedDomains: [...KNOWN_CORS_RESTRICTED_DOMAINS],
   timeoutMs: 15000,
 };
@@ -197,7 +197,7 @@ export function buildProxyUrl(targetUrl: string, proxyProvider?: string): string
     return targetUrl;
   }
 
-  const provider = proxyProvider || activeConfig.providers[0] || 'allorigins';
+  const provider = proxyProvider || activeConfig.providers[0] || 'local';
 
   // Si coincide con un proveedor predefinido
   if (provider in DEFAULT_PROXY_PROVIDERS) {
@@ -223,8 +223,8 @@ export function buildProxyUrl(targetUrl: string, proxyProvider?: string): string
     return `${provider}${sep}url=${encodeURIComponent(targetUrl)}`;
   }
 
-  // Fallback por defecto a allorigins
-  return DEFAULT_PROXY_PROVIDERS.allorigins(targetUrl);
+  // Fallback local seguro (nunca redirige silenciosamente a proxies públicos de terceros)
+  return DEFAULT_PROXY_PROVIDERS.local(targetUrl);
 }
 
 /**
@@ -279,14 +279,25 @@ export class CorsProxyError extends Error {
  * 3. Si todos fallan o no hay proxies disponibles, lanza un CorsProxyError con instrucciones
  *    claras para el SDK y CLI.
  */
-export async function fetchWithCorsProxy(url: string, options?: RequestInit): Promise<Response> {
+export async function fetchWithCorsProxy(
+  url: string,
+  options?: RequestInit & { accessLayer?: 'L0' | 'L1' | 'L2' | 'L3' }
+): Promise<Response> {
   const config = getCorsProxyConfig();
   const attempts: ProxyAttempt[] = [];
+
+  // RFC-0002 proxy isolation: L1-L3 or credentialed requests MUST NOT traverse third-party public CORS proxies
+  const headersMap = new Headers(options?.headers || undefined);
+  const hasSensitiveHeaders = ['authorization', 'dpop', 'signature', 'signature-input', 'x-okf-grant-id'].some(
+    (h) => headersMap.has(h)
+  );
+  const reqLayer = (options?.accessLayer || 'L0').toUpperCase();
+  const isProtectedRequest = reqLayer !== 'L0' || hasSensitiveHeaders;
 
   const isRestricted = isCorsRestrictedDomain(url, config.restrictedDomains);
 
   // 1. Intento directo si el proxy está deshabilitado o si el dominio no es restringido conocido
-  if (!isRestricted || !config.enabled) {
+  if (!isRestricted || !config.enabled || isProtectedRequest) {
     try {
       const directResponse = await fetch(url, options);
       if (directResponse.ok) {
@@ -302,17 +313,23 @@ export async function fetchWithCorsProxy(url: string, options?: RequestInit): Pr
       });
 
       // Si no es un error de autorización/CORS y el proxy está deshabilitado, retornar la respuesta
-      if (!config.enabled || (directResponse.status !== 401 && directResponse.status !== 403)) {
+      if (isProtectedRequest || !config.enabled || (directResponse.status !== 401 && directResponse.status !== 403)) {
+        if (isProtectedRequest && !directResponse.ok) {
+          throw new CorsProxyError(url, attempts);
+        }
         return directResponse;
       }
     } catch (err: any) {
+      if (err instanceof CorsProxyError) {
+        throw err;
+      }
       attempts.push({
         provider: 'direct',
         url,
         error: err?.message || 'TypeError: Network/CORS Error',
       });
 
-      if (!config.enabled) {
+      if (!config.enabled || isProtectedRequest) {
         throw new CorsProxyError(url, attempts);
       }
     }
@@ -329,8 +346,16 @@ export async function fetchWithCorsProxy(url: string, options?: RequestInit): Pr
     throw new CorsProxyError(url, attempts);
   }
 
-  // 3. Intento único en el proxy configurado (sin fallback secundario en cascada)
+  // 3. Intento único en el proxy configurado (solo 'local' o URL controlada; rechaza terceros para tráfico protegido)
   const provider = config.providers[0];
+  if (isProtectedRequest && provider !== 'local') {
+    attempts.push({
+      provider,
+      url,
+      error: 'RFC-0002: solicitudes L1-L3 o con credenciales DPoP/Grant no pueden enrutarse por proxies externos.',
+    });
+    throw new CorsProxyError(url, attempts);
+  }
   const proxyUrl = buildProxyUrl(url, provider);
 
   let signal = options?.signal;

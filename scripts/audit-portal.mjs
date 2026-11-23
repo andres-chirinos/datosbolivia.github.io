@@ -214,9 +214,11 @@ const llmsTxtPath = path.join(rootDir, 'src/pages/llms.txt.ts');
 const llmsFullTxtPath = path.join(rootDir, 'src/pages/llms-full.txt.ts');
 const catalogLibPath = path.join(rootDir, 'src/lib/catalog.ts');
 const llmsExists = fs.existsSync(llmsTxtPath) && fs.existsSync(llmsFullTxtPath);
+const catalogJsonLdPage = path.join(rootDir, 'src/pages/catalog.jsonld.ts');
 const hasDcatJsonLdEmbed =
   fs.existsSync(datasetSlugFile) &&
   fs.readFileSync(datasetSlugFile, 'utf-8').includes('application/ld+json') &&
+  fs.existsSync(catalogJsonLdPage) &&
   fs.existsSync(catalogLibPath) &&
   fs.readFileSync(catalogLibPath, 'utf-8').includes('toDcatJsonLd');
 check(
@@ -239,7 +241,7 @@ if (fs.existsSync(wellKnownDatameshPath) && fs.existsSync(wellKnownOkfPath)) {
     const dmJson = JSON.parse(fs.readFileSync(wellKnownDatameshPath, 'utf-8'));
     const isManifestV04 = (m) =>
       m &&
-      (m.schema_version === '0.4.0' || m.schema_version === '0.3.0') &&
+      (m.schema_version === '0.4.1' || m.schema_version === '0.4.0' || m.schema_version === '0.3.0') &&
       m['@context'] === '/.well-known/okf-context.jsonld' &&
       (m.protocol === 'OKF/ODKF v0.4' || m.protocol === 'OKF/ODKF v0.3') &&
       m.capabilities?.w3c_translation === true &&
