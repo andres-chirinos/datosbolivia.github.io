@@ -1,13 +1,14 @@
 # Catálogo Federado DataMesh Bolivia (`datos-bolivia`)
 
 [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22986311.svg)](https://doi.org/10.5281/zenodo.22986311)
-[![OKF/ODKF v0.3](https://img.shields.io/badge/standard-OKF%20%2F%20ODKF%20v0.3-blue)](docs/especificacion_knowledge.md)
+[![OKF/ODKF v0.4](https://img.shields.io/badge/standard-OKF%20%2F%20ODKF%20v0.4-blue)](docs/especificacion_knowledge.md)
+[![Version](https://img.shields.io/badge/version-0.4.1-informational)](CHANGELOG.md)
 [![PWA Ready](https://img.shields.io/badge/PWA-offline--ready-green)](public/manifest.webmanifest)
-[![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01.svg)](https://astro.build)
+[![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01.svg)](astro.build)
 
-Bienvenido al Registro Central y Portal de Datos Abiertos de la red **DataMesh Bolivia**, administrado por la comunidad **`datos-bolivia`**. 
+Bienvenido al Registro Central y Portal de Datos Abiertos de la red **DataMesh Bolivia**, administrado por la comunidad **`datos-bolivia`**. Consulta el historial de cambios en [`CHANGELOG.md`](CHANGELOG.md).
 
-Este repositorio actúa como el índice principal de descubrimiento para que investigadores, analistas ciudadanos y **Agentes de Inteligencia Artificial (LLMs)** puedan encontrar, verificar y consultar conjuntos de datos públicos soberanos bajo los estándares abiertos **Open Knowledge Format (OKF/ODKF v0.3)**, **W3C DCAT v3 JSON-LD** (con preservación biyectiva `_extras`), contratos **`okf-cli` / OpenAPI** y **Frictionless DataPackage**.
+Este repositorio actúa como el índice principal de descubrimiento para que investigadores, analistas ciudadanos y **Agentes de Inteligencia Artificial (LLMs)** puedan encontrar, verificar y consultar conjuntos de datos públicos soberanos bajo los estándares abiertos **Open Knowledge Format (OKF/ODKF v0.4 — RFC-0002)**, **W3C DCAT v3 JSON-LD** (`urn:okf:ns:v0.4` con preservación biyectiva `_extras`), contratos **`okf-cli` / OpenAPI** y **Frictionless DataPackage**.
 
 ---
 
@@ -22,11 +23,14 @@ La aplicación web está estructurada bajo 5 rutas consolidadas y amigables:
 5. **`/download`**: Centro de distribución multiplataforma: instalación directa como **Progressive Web App (PWA)** y descarga de la **Aplicación de Escritorio (Electron)** con capacidades extendidas de cómputo local.
 
 ### Rutas para Agentes de Inteligencia Artificial y Descubrimiento Semántico
-- **`/.well-known/okf.json`** (y fallback `/.well-known/datamesh.json`): Manifiesto de descubrimiento RFC 8615 (`schema_version: "0.3.0"`, `@context: "/.well-known/okf-context.jsonld"`, capacidades `w3c_translation` y `tool_contracts`).
+- **`/.well-known/okf.json`** (y fallback `/.well-known/datamesh.json`): Manifiesto de descubrimiento RFC 8615 (`schema_version: "0.4.1"`, `@context: "/.well-known/okf-context.jsonld"`, `context_urn: "urn:okf:ns:v0.4"`, capas `L0`–`L3`, capacidades `w3c_translation` y `tool_contracts`).
+- **`/.well-known/okf-context.jsonld`**: Contexto JSON-LD 1.1 local autocontenido (`urn:okf:ns:v0.4#`).
+- **`/catalog.jsonld`**: Índice completo del catálogo en **W3C DCAT v3 JSON-LD** listo para harvesting directo.
 - **`/llms.txt`**: Manifiesto canónico según el estándar [llmstxt.org](https://llmstxt.org) para descubrimiento semántico por LLMs.
 - **`/llms-full.txt`**: Compendio exhaustivo con todos los esquemas, contratos, políticas ODRL y metadatos concatenados para prompts de contexto largo.
 - **`/datasets/[slug]` (`<script type="application/ld+json">`)**: Manifiesto **W3C DCAT v3 JSON-LD** por dataset con distribuciones y preservación `_extras`.
 - **`/raw/[...slug]`**: Endpoint que expone los archivos Markdown originales intactos con `Content-Type: text/markdown; charset=utf-8`.
+- **Seguridad de proxy CORS (`src/lib/proxy.ts`):** El proxy opera local-first (`['local']`) y bloquea proxies públicos ante capas `L1`–`L3` o cabeceras sensibles (`Authorization`, `DPoP`, `Signature`, `Signature-Input`, `X-OKF-Grant-ID`).
 
 ---
 
